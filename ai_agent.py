@@ -1,9 +1,17 @@
+"""LangGraph ReAct agent for VIORA multimodal queries."""
+
+import logging
+
+from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.prebuilt import create_react_agent
-from dotenv import load_dotenv
+
 from tools import analyze_image_with_query
+from viora.config import get_settings
 
 load_dotenv()
+logger = logging.getLogger(__name__)
+_settings = get_settings()
 
 system_prompt = """
 You are VIORA — a witty, clever, and delightfully helpful AI assistant.
@@ -33,22 +41,21 @@ Got it? Good. Let’s charm the socks off your master.
 
 
 llm = ChatGoogleGenerativeAI(
-    model = 'gemini-2.0-flash',
-    temperature = 0.7,
+    model=_settings.gemini_model,
+    temperature=0.7,
 )
 
+_agent = create_react_agent(
+    model=llm,
+    tools=[analyze_image_with_query],
+    prompt=system_prompt,
+)
+
+
 def ask_agent(user_query: str) -> str:
-    agent = create_react_agent(
-        model=llm,
-        tools=[analyze_image_with_query],
-        prompt=system_prompt
-        )
-
+    """Run the ReAct agent on a user query and return the final message."""
     input_messages = {"messages": [{"role": "user", "content": user_query}]}
-
-    response = agent.invoke(input_messages)
-
-    return response['messages'][-1].content
-
-
-## print(ask_agent(user_query="do i have glasses and describe about weather they suit me or not"))
+    response = _agent.invoke(input_messages)
+    content = response["messages"][-1].content
+    logger.debug("agent response length=%d", len(content or ""))
+    return content or ""

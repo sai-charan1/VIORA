@@ -1,16 +1,23 @@
-import cv2
+"""Vision tools: webcam capture and Groq multimodal analysis."""
+
+from __future__ import annotations
+
 import base64
+import logging
+
+import cv2
 from dotenv import load_dotenv
 from groq import Groq
 
+from viora.config import get_settings
 
 load_dotenv()
+logger = logging.getLogger(__name__)
+
 
 def capture_image() -> str:
-
     """
-    captures image from webcam and resizes the image 
-    encodes it into a BASE64 raw string 
+    Capture an image from the webcam and return a base64-encoded JPEG string.
     """
     for idx in range(4):
         cap = cv2.VideoCapture(idx,cv2.CAP_DSHOW )
@@ -30,17 +37,17 @@ def capture_image() -> str:
 
 
 def analyze_image_with_query(query: str) -> str:
-    """"
-    expeccts a string with the query
-    captures the image and send image with query to the groq vision chat api and returns the analysis
     """
+    Capture webcam frame and send image + query to Groq vision API.
+    """
+    settings = get_settings()
     img_64 = capture_image()
-    model = "meta-llama/llama-4-maverick-17b-128e-instruct"
 
     if not query or not img_64:
-        return "Error: Both Image and Query feilds required"
-    
-    client = Groq()
+        return "Error: Both image and query fields are required."
+
+    client = Groq(api_key=settings.groq_api_key or None)
+    model = settings.groq_vision_model
     messages = [{
         "role" : "user",
         "content" : [
@@ -62,8 +69,6 @@ def analyze_image_with_query(query: str) -> str:
         model = model
     )
 
-    return chat_complition.choices[0].message.content
-
-
-## query = "how many people do you see ?"
-## print(analyze_image_with_query(query))
+    content = chat_complition.choices[0].message.content or ""
+    logger.info("vision analysis completed model=%s", model)
+    return content

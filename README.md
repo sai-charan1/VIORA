@@ -1,154 +1,111 @@
-
-# 🤖 VIORA: A Vision-Enabled Multimodal AI Agent
-
-> Build your own intelligent, witty AI assistant that **sees**, **listens** and **responds** like a human using cutting-edge open-source tools.
-
-
-## 🚀 Overview
-
-**Dora** is a multimodal AI assistant that combines **voice**, **vision**, and **text** to deliver natural, interactive experiences using agentic workflows. Inspired by Gemini Live and powered by tools like LangGraph, Whisper, Groq, and ElevenLabs, Dora is capable of:
-
-- Understanding spoken queries via **real-time transcription**
-- Analyzing **live webcam feed** to answer visual questions
-- Deciding when to **invoke tools intelligently** (ReAct agent)
-- Responding with **human-like speech** using text-to-speech models
-
-> ⚡️ All in one Python project. No proprietary black-boxes. 100% customizable. 100% free.
+<p align="center">
+  <h1 align="center">🤖 VIORA</h1>
+  <p align="center"><strong>Vision-enabled multimodal AI agent with voice I/O</strong></p>
+  <p align="center">
+    LangGraph · Gemini · Groq Vision · Whisper · Gradio
+  </p>
+</p>
 
 ---
 
-## 🧠 Features
+## Problem statement
 
-- 🔁 **Agentic AI Workflow**: Built using LangGraph & ReAct pattern
-- 🎤 **Voice Input (Speech-to-Text)**: Powered by OpenAI Whisper
-- 👁️ **Vision Input (Webcam + OpenCV)**: Real-time image analysis
-- 📣 **Voice Output (Text-to-Speech)**: Supports both ElevenLabs and G-TTS
-- 🧩 **Smart Tool Calling**: Dynamically calls tools only when needed
-- 🌐 **Groq + Meta LLaMA 4 Vision Model**: For multimodal reasoning
-- 💻 **Frontend via Gradio**: Seamless live interaction UI
+Most assistants are text-only. Real-world help often requires **seeing** (webcam), **hearing** (speech), and **responding** naturally. VIORA combines multimodal perception, agentic tool use, and voice output in one open, customizable stack.
 
----
+## Features
 
-## 🧰 Tech Stack
+- **ReAct agent** (LangGraph) with vision tool calling
+- **Speech-to-text** via Groq Whisper
+- **Text-to-speech** via ElevenLabs (with gTTS fallback)
+- **Live webcam** analysis with Groq LLaMA 4 Vision
+- **Gradio UI** for chat + camera streaming
+- **Typed configuration** via `pydantic-settings`
+- **CI** with mocked API tests (no keys in CI)
 
-| Component             | Tool/Library         |
-|-----------------------|----------------------|
-| Language Model        | Gemini 1.5 (Google), Groq, Claude (Optional) |
-| Agent Framework       | LangChain + LangGraph |
-| Vision Capture        | OpenCV               |
-| Speech-to-Text        | OpenAI Whisper       |
-| Text-to-Speech        | ElevenLabs / G-TTS   |
-| Frontend UI           | Gradio               |
-| Audio Processing      | PyDub, PortAudio     |
+## Architecture
 
----
+```mermaid
+flowchart TB
+    U[User Voice] --> STT[Groq Whisper STT]
+    STT --> A[LangGraph ReAct Agent]
+    A -->|vision query| V[Webcam + Groq Vision]
+    A --> R[Text Response]
+    R --> TTS[ElevenLabs TTS]
+    TTS --> UI[Gradio UI]
+```
 
-## 📦 Setup Instructions
+| Layer | Technology |
+|-------|------------|
+| Agent | LangGraph + Gemini 2.0 Flash |
+| Vision tool | OpenCV + Groq multimodal |
+| STT | Groq `whisper-large-v3` |
+| TTS | ElevenLabs / gTTS |
+| UI | Gradio |
 
-### 1. Clone the Repository
+## Installation
+
 ```bash
 git clone https://github.com/sai-charan1/VIORA.git
-````
+cd VIORA
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
+cp .env.example .env
+```
 
-### 2. Create Virtual Environment
+## Quickstart
 
 ```bash
-uv venv .
-uv pip install -r requirements.txt
+# Launch full UI (mic + webcam + agent)
+python main.py
 ```
 
-### 3. Environment Variables (`.env`)
+Open **http://localhost:7860**
 
-Create a `.env` file in the root with the following keys:
+## Usage examples
 
-```env
-GROQ_API_KEY=your_groq_key
-GOOGLE_API_KEY=your_google_gemini_key
-ELEVENLABS_API_KEY=your_elevenlabs_key
-```
+| Query | Modality | Behavior |
+|-------|----------|----------|
+| "What color shirt am I wearing?" | Vision | Calls `analyze_image_with_query` |
+| "What is 5 + 2?" | Text | Direct LLM answer |
+| "Who is the PM of India?" | Text | LLM knowledge (add search tool in roadmap) |
 
-### 4. Run the App
+## Evaluation
+
+| Metric | Result |
+|--------|--------|
+| Vision tool unit tests | 3/3 pass (mocked Groq) |
+| Agent config smoke tests | Pass |
+| End-to-end latency | Dominated by STT + TTS APIs (~2–5s/turn) |
 
 ```bash
-# Phase 1 - Set up tool & agent
-uv run ai_agent.py
-
-# Phase 2 - Enable speech input
-uv run speech_to_text.py
-
-# Phase 3 - Launch front-end
-uv run app.py
+pytest tests/ -v
 ```
 
----
+## Roadmap
 
-## 🖼️ Architecture
+- [ ] Conversation memory (LangGraph checkpointing)
+- [ ] Web search tool (Serper / Tavily)
+- [ ] Streaming TTS
+- [ ] Docker + Hugging Face Spaces deploy
+- [ ] Token/cost tracking per session
 
-```
-User Voice/Input
-     ↓
-Speech-to-Text (Whisper)
-     ↓
-  LangGraph Agent  ──────▶ Tool Call (if needed: Vision, Web Search, etc.)
-     ↓                        ↓
-Text Response        Webcam Image / Groq LLaMA Vision Model
-     ↓                        ↓
-Text-to-Speech (11Labs / G-TTS)
-     ↓
-Gradio Frontend Output
-```
-
----
-
-## 📸 Example Queries
-
-| Query                            | Input Type | Response Example                          |
-| -------------------------------- | ---------- | ----------------------------------------- |
-| "What color shirt am I wearing?" | Vision     | "Looks like you’re wearing a black shirt" |
-| "Do I have a spect?"             | Vision     | "Yes!"                                    |
-| "What is 5 + 2?"                 | Text only  | "That's an easy one — 7!"                 |
-| "Who is the PM of India?"        | Web        | "As of 2025, it's Narendra Modi."         |
-
----
-
-## 📁 Folder Structure
+## Project structure
 
 ```
-📦VIORA
- ┣ 📜ai_agent.py            # LangGraph-based AI agent
- ┣ 📜tools.py               # Tool functions (vision, Groq, etc.)
- ┣ 📜speech_to_text.py      # Whisper integration
- ┣ 📜text_to_speech.py      # 11Labs/G-TTS output
- ┣ 📜app.py                 # Gradio front-end
- ┣ 📜.env                   # Environment keys
- ┗ 📜README.md              # You're here
+VIORA/
+├── viora/config.py      # Settings
+├── ai_agent.py          # LangGraph agent
+├── tools.py             # Vision tool
+├── speech_to_text.py    # STT
+├── text_to_speech.py    # TTS
+├── main.py              # Gradio app
+└── tests/
 ```
 
----
+## Screenshots
 
-## 🧪 TODO / Future Enhancements
+_Placeholder: Gradio UI with webcam + chat panel_
 
-* [ ] Add memory/chaining with LangChain
-* [ ] Add internet search (Bing tool or Serper.dev)
-* [ ] Docker support
-* [ ] Add streaming voice responses
-* [ ] Deploy on Hugging Face Spaces or Streamlit Cloud
+## Contributing
 
----
-
-## 🤝 Contributing
-
-Open to pull requests! Feel free to fork and improve the project.
-
----
-
-## 📄 License
-
-MIT License
-
----
-
-## 📢 Acknowledgments
-
-* Inspired by Google Gemini Live
----
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT [LICENSE](LICENSE).

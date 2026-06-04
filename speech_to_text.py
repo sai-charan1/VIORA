@@ -57,5 +57,8 @@ def transcribe_with_groq(audio_filepath):
 
     return transcription.text
 
-audio_filepath = "test_speech_to_text.mp3"
-print(transcribe_with_groq(audio_filepath))
+if __name__ == "__main__":
+    import sys
+
+    path = sys.argv[1] if len(sys.argv) > 1 else "test_speech_to_text.mp3"
+    print(transcribe_with_groq(path))

@@ -52,6 +52,15 @@ pip install -e .
 cp .env.example .env
 ```
 
+Microphone capture uses PyAudio, which needs the PortAudio system library. It is an optional extra so the base install works without it:
+
+```bash
+sudo apt-get install portaudio19-dev   # macOS: brew install portaudio
+pip install -e ".[mic]"
+```
+
+Gradio is pinned below 6 because the chat UI uses the `type="messages"` Chatbot API.
+
 ## Quickstart
 
 ```bash

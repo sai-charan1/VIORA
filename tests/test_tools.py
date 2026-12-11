@@ -50,7 +50,17 @@ def fake_camera(tmp_path, monkeypatch):
         pytest.skip("ffmpeg not installed")
     clip = tmp_path / "cam.mp4"
     subprocess.run(
-        ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=red:s=160x120:d=1:r=10", "-pix_fmt", "yuv420p", str(clip)],
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=red:s=160x120:d=1:r=10",
+            "-pix_fmt",
+            "yuv420p",
+            str(clip),
+        ],
         check=True,
         capture_output=True,
     )
@@ -62,7 +72,9 @@ def _decode(b64: str) -> np.ndarray:
     return cv2.imdecode(np.frombuffer(base64.b64decode(b64), np.uint8), cv2.IMREAD_COLOR)
 
 
-def test_capture_reads_a_real_frame_and_writes_nothing_to_disk(fake_camera, tmp_path, monkeypatch) -> None:
+def test_capture_reads_a_real_frame_and_writes_nothing_to_disk(
+    fake_camera, tmp_path, monkeypatch
+) -> None:
     monkeypatch.chdir(tmp_path)
     img = _decode(tools.capture_image())
     assert img.shape[:2] == (120, 160)
@@ -72,7 +84,9 @@ def test_capture_reads_a_real_frame_and_writes_nothing_to_disk(fake_camera, tmp_
 
 
 def test_capture_prefers_the_ui_preview_frame(monkeypatch) -> None:
-    monkeypatch.setenv("VIORA_CAMERA", "/nonexistent.mp4")  # would fail if the tool tried to open it
+    monkeypatch.setenv(
+        "VIORA_CAMERA", "/nonexistent.mp4"
+    )  # would fail if the tool tried to open it
     blue_rgb = np.zeros((60, 80, 3), np.uint8)
     blue_rgb[..., 2] = 255
     tools.set_frame_provider(lambda: blue_rgb)

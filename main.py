@@ -7,6 +7,7 @@ import gradio as gr
 from ai_agent import ask_agent
 from speech_to_text import record_audio, transcribe_with_groq
 from text_to_speech import text_to_speech_with_elevenlabs
+from tools import set_frame_provider
 
 # Constants
 audio_filepath = "audio_question.mp3"
@@ -94,6 +95,10 @@ def get_webcam_frame():
     return last_frame
 
 
+# The vision tool reuses the preview's frames instead of opening the camera a second time.
+set_frame_provider(get_webcam_frame)
+
+
 # --- Gradio UI ---
 with gr.Blocks(css=".webcam { border: 2px solid #ccc; border-radius: 8px; }") as demo:
     gr.Markdown(
@@ -129,4 +134,4 @@ with gr.Blocks(css=".webcam { border: 2px solid #ccc; border-radius: 8px; }") as
 
 # Launch
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=7860, share=False, debug=True)
+    demo.launch(server_name=os.environ.get("VIORA_HOST", "127.0.0.1"), server_port=7860, share=False)

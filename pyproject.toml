@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 mic = ["pyaudio>=0.2.14"]  # needs the PortAudio system library
+dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.black]
 line-length = 100

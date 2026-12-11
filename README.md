@@ -78,17 +78,27 @@ Open **http://localhost:7860**
 | "What is 5 + 2?" | Text | Direct LLM answer |
 | "Who is the PM of India?" | Text | LLM knowledge (add search tool in roadmap) |
 
-## Evaluation
-
-| Metric | Result |
-|--------|--------|
-| Vision tool unit tests | 3/3 pass (mocked Groq) |
-| Agent config smoke tests | Pass |
-| End-to-end latency | Dominated by STT + TTS APIs (~2–5s/turn) |
+## Tests
 
 ```bash
-pytest tests/ -v
+pip install -e ".[dev]"   # or: pip install pytest ruff
+pytest -q                 # 8 tests
 ```
+
+What they cover: settings defaults; the vision tool against a real video file standing in for a camera (set `VIORA_CAMERA` to a file path; checks the frame is decoded with correct colours and nothing is written to disk); reuse of the UI preview frame; the no-camera message; platform-correct camera backend; and the Groq call with a mocked client.
+
+## Camera notes
+
+- The UI keeps the webcam open for the live preview, and the vision tool reuses that frame instead of opening the device a second time (a second open fails on most systems).
+- `VIORA_CAMERA` selects a camera index or a video file. Default: try indices 0 to 3.
+- Captured frames are sent to Groq for analysis and are not saved locally.
+- The app listens on `127.0.0.1` by default. Set `VIORA_HOST=0.0.0.0` to expose it.
+
+## Known limits
+
+- **Not run end to end in the environment this was built in.** There was no camera, microphone or API keys, so the LangGraph agent, Gemini, Groq vision and speech, ElevenLabs and the Gradio UI were not exercised. Only the vision tool and configuration have automated tests.
+- No latency figures are published; none were measured.
+- No conversation memory: each question is answered independently.
 
 ## Roadmap
 
@@ -113,7 +123,7 @@ VIORA/
 
 ## Screenshots
 
-_Placeholder: Gradio UI with webcam + chat panel_
+Not included: the UI could not be run with a camera in the build environment.
 
 ## Contributing
 

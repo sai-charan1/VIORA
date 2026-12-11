@@ -134,4 +134,6 @@ with gr.Blocks(css=".webcam { border: 2px solid #ccc; border-radius: 8px; }") as
 
 # Launch
 if __name__ == "__main__":
-    demo.launch(server_name=os.environ.get("VIORA_HOST", "127.0.0.1"), server_port=7860, share=False)
+    demo.launch(
+        server_name=os.environ.get("VIORA_HOST", "127.0.0.1"), server_port=7860, share=False
+    )

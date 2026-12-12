@@ -82,10 +82,10 @@ Open **http://localhost:7860**
 
 ```bash
 pip install -e ".[dev]"   # or: pip install pytest ruff
-pytest -q                 # 8 tests
+pytest -q                 # 13 tests, no camera, microphone or API keys
 ```
 
-What they cover: settings defaults; the vision tool against a real video file standing in for a camera (set `VIORA_CAMERA` to a file path; checks the frame is decoded with correct colours and nothing is written to disk); reuse of the UI preview frame; the no-camera message; platform-correct camera backend; and the Groq call with a mocked client.
+What they cover: settings defaults; the vision tool against a real video file standing in for a camera (set `VIORA_CAMERA` to a file path; checks the frame is decoded with correct colours and nothing is written to disk); reuse of the UI preview frame; the no-camera message; platform-correct camera backend; and the Groq call with a mocked client. A second file (`tests/test_agent_flow.py`) runs the LangGraph agent with a scripted chat model that calls the vision tool, checks that a camera frame reaches the (mocked) Groq request as a JPEG, runs a full voice turn with a fake recorder, transcriber and speech service (including silence and "goodbye"), and checks the Gradio UI builds with its four buttons.
 
 ## Camera notes
 
@@ -96,7 +96,7 @@ What they cover: settings defaults; the vision tool against a real video file st
 
 ## Known limits
 
-- **Not run end to end in the environment this was built in.** There was no camera, microphone or API keys, so the LangGraph agent, Gemini, Groq vision and speech, ElevenLabs and the Gradio UI were not exercised. Only the vision tool and configuration have automated tests.
+- **Needs real accounts and hardware to confirm.** Replies from Gemini, Groq vision and speech-to-text, ElevenLabs speech, a physical camera and a microphone are replaced with fakes in the tests, so they show that the pieces connect, not how the live services respond. The Gradio page was opened in a headless browser with no camera attached and loaded without page errors (see below).
 - No latency figures are published; none were measured.
 - No conversation memory: each question is answered independently.
 
@@ -123,7 +123,9 @@ VIORA/
 
 ## Screenshots
 
-Not included: the UI could not be run with a camera in the build environment.
+The interface as it loads with no camera attached:
+
+![VIORA interface](docs/ui.png)
 
 ## Contributing
 

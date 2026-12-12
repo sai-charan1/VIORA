@@ -17,7 +17,8 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest ruff black pydantic-settings opencv-python-headless groq python-dotenv
+          pip install black
+          pip install -e ".[dev]"
       - name: Ruff
         run: ruff check ai_agent.py tools.py speech_to_text.py text_to_speech.py main.py viora/ tests/
       - name: Black

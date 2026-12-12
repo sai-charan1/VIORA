@@ -96,7 +96,7 @@ What they cover: settings defaults; the vision tool against a real video file st
 
 ## Known limits
 
-- **Needs real accounts and hardware to confirm.** Replies from Gemini, Groq vision and speech-to-text, ElevenLabs speech, a physical camera and a microphone are replaced with fakes in the tests, so they show that the pieces connect, not how the live services respond. The Gradio page was opened in a headless browser with no camera attached and loaded without page errors (see below).
+- **Run with real services by the author on 12 December 2026:** a spoken question with the webcam, answered by Gemini and Groq vision, and read back with ElevenLabs. The automated tests still use scripted models and fake devices (so CI needs no keys or camera), and no latency figures were recorded from the live run.
 - No latency figures are published; none were measured.
 - No conversation memory: each question is answered independently.
 
